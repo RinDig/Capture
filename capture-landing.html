@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capture — AI-Powered Government Contract & Grant Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0b;
+            --bg-secondary: #111113;
+            --bg-card: #161618;
+            --border: #2a2a2d;
+            --text-primary: #f5f5f7;
+            --text-secondary: #8e8e93;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.15);
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .serif {
+            font-family: 'Instrument Serif', Georgia, serif;
+        }
+
+        /* Ambient background */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, var(--accent-glow) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+            animation: ambientShift 20s ease-in-out infinite;
+        }
+
+        @keyframes ambientShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-5%, 5%) rotate(3deg); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 10, 11, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-mark {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card);
+            border-color: var(--text-secondary);
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            width: fit-content;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .hero h1 .serif {
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .hero-sub {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        .hero-ctas {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 4rem;
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+        }
+
+        .stat {
+            background: var(--bg-card);
+            padding: 1.5rem 2rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Section styling */
+        section {
+            position: relative;
+            z-index: 1;
+            padding: 6rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Problem section */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .problem-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+
+        .problem-card:hover {
+            border-color: var(--text-secondary);
+            transform: translateY(-2px);
+        }
+
+        .problem-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .problem-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .problem-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Features/Modules */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1.5rem;
+        }
+
+        .module-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            grid-column: span 2;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), #8b5cf6);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .module-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .module-card:hover::before {
+            opacity: 1;
+        }
+
+        .module-card.featured {
+            grid-column: span 3;
+        }
+
+        .module-number {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .module-card h3 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        .module-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .module-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .module-feature {
+            padding: 0.375rem 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* How it works */
+        .flow-container {
+            display: flex;
+            gap: 2rem;
+            align-items: stretch;
+            overflow-x: auto;
+            padding: 1rem 0;
+        }
+
+        .flow-step {
+            flex: 1;
+            min-width: 280px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .flow-step::after {
+            content: '→';
+            position: absolute;
+            right: -1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .flow-step:last-child::after {
+            display: none;
+        }
+
+        .flow-number {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .flow-step h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .flow-step p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Integrations */
+        .integrations-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            padding: 3rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+        }
+
+        .integration-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .integration-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .integration-item:hover .integration-icon {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .integration-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Pricing teaser */
+        .pricing-teaser {
+            text-align: center;
+            padding: 4rem;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+        }
+
+        .pricing-teaser h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .pricing-teaser p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .footer-copy {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .modules-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .module-card,
+            .module-card.featured {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 6rem 1rem 3rem;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-container {
+                flex-direction: column;
+            }
+
+            .flow-step::after {
+                content: '↓';
+                right: 50%;
+                top: auto;
+                bottom: -1.5rem;
+                transform: translateX(50%);
+            }
+
+            section {
+                padding: 4rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg"></div>
+
+    <nav>
+        <div class="logo">
+            <div class="logo-mark">◈</div>
+            Capture
+        </div>
+        <div class="nav-links">
+            <a href="#problem">The Problem</a>
+            <a href="#modules">Platform</a>
+            <a href="#how">How It Works</a>
+            <a href="#integrations">Integrations</a>
+            <a href="#cta" class="btn btn-primary">Get Early Access</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-badge">
+            <span class="badge-dot"></span>
+            Now in private beta
+        </div>
+        <h1>
+            Stop searching.<br>
+            Start <span class="serif">winning.</span>
+        </h1>
+        <p class="hero-sub">
+            Capture is the AI layer that understands your company, continuously matches you to government contracts and grants, and gives you the intelligence to win.
+        </p>
+        <div class="hero-ctas">
+            <a href="#cta" class="btn btn-primary">
+                Request Access
+                <span>→</span>
+            </a>
+            <a href="#modules" class="btn btn-secondary">
+                See the Platform
+            </a>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value">$700B+</div>
+                <div class="stat-label">Federal contract spending annually</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">80%</div>
+                <div class="stat-label">of opportunities missed by qualified firms</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">40hrs</div>
+                <div class="stat-label">avg. weekly time on opportunity research</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">< 5%</div>
+                <div class="stat-label">industry-wide proposal win rates</div>
+            </div>
+        </div>
+    </header>
+
+    <section id="problem">
+        <div class="section-header">
+            <h2>The market is broken</h2>
+            <p>Government contracting tools were built for searching, not winning. They don't know you.</p>
+        </div>
+
+        <div class="problem-grid">
+            <div class="problem-card">
+                <div class="problem-icon">🔍</div>
+                <h3>Keyword roulette</h3>
+                <p>Current tools make you guess the right search terms. Miss a synonym, miss the opportunity. You're doing the matching work that software should do.</p>
+            </div>
+            <div class="problem-card">
+                <div class="problem-icon">🎯</div>
+                <h3>No context, no fit</h3>
+                <p>SAM.gov doesn't know your past performance, your certifications, or your team's capabilities. Every search starts from zero.</p>
+            </div>
+            <div class="problem-card">
+                <div class="problem-icon">🕳️</div>
+                <h3>Blind bidding</h3>
+                <p>You find an opportunity but have no idea who the incumbent is, what similar work went for, or whether you're actually competitive.</p>
+            </div>
+            <div class="problem-card">
+                <div class="problem-icon">⏰</div>
+                <h3>Reactive cycles</h3>
+                <p>By the time you see the RFP, the winner was decided months ago. Pre-solicitation intelligence is scattered and manual.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="modules">
+        <div class="section-header">
+            <h2>The platform</h2>
+            <p>Six integrated modules that create your unfair advantage in federal capture.</p>
+        </div>
+
+        <div class="modules-grid">
+            <div class="module-card featured">
+                <div class="module-number">Module 01</div>
+                <h3>Company Intelligence Core</h3>
+                <p>Your digital twin for federal work. We ingest your capability statement, past performance, personnel, certifications, and contract vehicles to build a living profile that matches against opportunities.</p>
+                <div class="module-features">
+                    <span class="module-feature">Capability statement parsing</span>
+                    <span class="module-feature">Past performance database</span>
+                    <span class="module-feature">Personnel & clearances</span>
+                    <span class="module-feature">Set-aside eligibility</span>
+                    <span class="module-feature">Contract vehicle tracking</span>
+                    <span class="module-feature">SAM.gov sync</span>
+                </div>
+            </div>
+            <div class="module-card featured">
+                <div class="module-number">Module 02</div>
+                <h3>Opportunity Radar</h3>
+                <p>Unified feed across federal, state, and grant sources. Pre-solicitations, sources sought, and RFIs surface months before competitors see them.</p>
+                <div class="module-features">
+                    <span class="module-feature">SAM.gov integration</span>
+                    <span class="module-feature">Grants.gov feed</span>
+                    <span class="module-feature">State procurement</span>
+                    <span class="module-feature">Foundation databases</span>
+                    <span class="module-feature">Pre-solicitation alerts</span>
+                    <span class="module-feature">Custom rules engine</span>
+                </div>
+            </div>
+            <div class="module-card">
+                <div class="module-number">Module 03</div>
+                <h3>Match Engine</h3>
+                <p>Semantic AI that understands requirements, not just keywords. Every opportunity scored against your profile with gap analysis.</p>
+                <div class="module-features">
+                    <span class="module-feature">Semantic matching</span>
+                    <span class="module-feature">Fit scoring</span>
+                    <span class="module-feature">Gap analysis</span>
+                    <span class="module-feature">Win probability</span>
+                </div>
+            </div>
+            <div class="module-card">
+                <div class="module-number">Module 04</div>
+                <h3>Competitive Intel</h3>
+                <p>See the battlefield before you commit. Historical awards, incumbents, competitor patterns, and teaming recommendations.</p>
+                <div class="module-features">
+                    <span class="module-feature">USASpending analysis</span>
+                    <span class="module-feature">Incumbent mapping</span>
+                    <span class="module-feature">Win rate tracking</span>
+                    <span class="module-feature">Teaming suggestions</span>
+                </div>
+            </div>
+            <div class="module-card">
+                <div class="module-number">Module 05</div>
+                <h3>Pursuit Pipeline</h3>
+                <p>Structured capture management from identification to submission. Bid/no-bid frameworks, gate reviews, and resource planning.</p>
+                <div class="module-features">
+                    <span class="module-feature">Bid/no-bid workflows</span>
+                    <span class="module-feature">Milestone tracking</span>
+                    <span class="module-feature">Team collaboration</span>
+                    <span class="module-feature">Decision analytics</span>
+                </div>
+            </div>
+            <div class="module-card">
+                <div class="module-number">Module 06</div>
+                <h3>Proposal Accelerator</h3>
+                <p>AI-assisted drafting grounded in your actual past performance and capabilities. Compliance matrices generated from SOWs in minutes.</p>
+                <div class="module-features">
+                    <span class="module-feature">Compliance matrix gen</span>
+                    <span class="module-feature">PP narrative drafting</span>
+                    <span class="module-feature">Boilerplate library</span>
+                    <span class="module-feature">Section assistance</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="how">
+        <div class="section-header">
+            <h2>How it works</h2>
+            <p>From onboarding to award in four steps.</p>
+        </div>
+
+        <div class="flow-container">
+            <div class="flow-step">
+                <div class="flow-number">1</div>
+                <h3>Build your profile</h3>
+                <p>Upload your capability statement, connect SAM.gov, and let our AI extract your competitive DNA: past performance, personnel, certifications, and positioning.</p>
+            </div>
+            <div class="flow-step">
+                <div class="flow-number">2</div>
+                <h3>Opportunities find you</h3>
+                <p>Our Match Engine continuously scans federal, state, and grant sources. Qualified opportunities surface automatically with fit scores and competitive context.</p>
+            </div>
+            <div class="flow-step">
+                <div class="flow-number">3</div>
+                <h3>Decide with intelligence</h3>
+                <p>Every opportunity comes with incumbent data, historical award patterns, and gap analysis. Make bid/no-bid decisions based on real intelligence, not intuition.</p>
+            </div>
+            <div class="flow-step">
+                <div class="flow-number">4</div>
+                <h3>Win with speed</h3>
+                <p>Proposal Accelerator drafts compliant responses using your actual past performance. Go from opportunity to submission faster than competitors can react.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="integrations">
+        <div class="section-header">
+            <h2>Built on the source</h2>
+            <p>Direct integrations with authoritative federal data systems.</p>
+        </div>
+
+        <div class="integrations-visual">
+            <div class="integration-item">
+                <div class="integration-icon">SAM</div>
+                <span class="integration-label">SAM.gov</span>
+            </div>
+            <div class="integration-item">
+                <div class="integration-icon">FPDS</div>
+                <span class="integration-label">FPDS</span>
+            </div>
+            <div class="integration-item">
+                <div class="integration-icon">USA$</div>
+                <span class="integration-label">USASpending</span>
+            </div>
+            <div class="integration-item">
+                <div class="integration-icon">GRN</div>
+                <span class="integration-label">Grants.gov</span>
+            </div>
+            <div class="integration-item">
+                <div class="integration-icon">SBIR</div>
+                <span class="integration-label">SBIR.gov</span>
+            </div>
+            <div class="integration-item">
+                <div class="integration-icon">GSA</div>
+                <span class="integration-label">GSA eBuy</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="cta">
+        <div class="pricing-teaser">
+            <h2>Join the private beta</h2>
+            <p>We're onboarding select government contractors and grant-seeking organizations. Early access includes white-glove onboarding and direct input into the roadmap.</p>
+            <a href="mailto:hello@capture.ai" class="btn btn-primary">
+                Request Early Access
+                <span>→</span>
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="logo">
+                <div class="logo-mark">◈</div>
+                Capture
+            </div>
+            <div class="footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Contact</a>
+            </div>
+            <div class="footer-copy">
+                © 2025 Capture. All rights reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
